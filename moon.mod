@@ -1,6 +1,6 @@
 name = "mizchi/cloudflare"
 
-version = "0.1.12"
+version = "0.1.14"
 
 import {
   "mizchi/js_builtin@0.13.1",
