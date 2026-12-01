@@ -27,7 +27,7 @@ pub async fn Agent::get_schedule(Self, String) -> AgentSchedule?
 pub fn Agent::get_schedules(Self, criteria? : AgentScheduleCriteria) -> Array[AgentSchedule]
 pub async fn Agent::schedule(Self, @js_core.Any, String, @js_core.Any) -> AgentSchedule
 pub async fn Agent::schedule_cron(Self, String, String, @js_core.Any) -> AgentSchedule
-pub async fn Agent::schedule_in(Self, Int, String, @js_core.Any) -> AgentSchedule
+pub async fn Agent::schedule_in(Self, Int32, String, @js_core.Any) -> AgentSchedule
 pub fn Agent::set_state(Self, @js_core.Any) -> Unit
 pub fn Agent::state(Self) -> @js_core.Any?
 
@@ -43,18 +43,18 @@ pub type AgentSchedule
 pub fn AgentSchedule::as_any(Self) -> @js_core.Any
 pub fn AgentSchedule::callback(Self) -> String
 pub fn AgentSchedule::cron(Self) -> String?
-pub fn AgentSchedule::delay_in_seconds(Self) -> Int?
+pub fn AgentSchedule::delay_in_seconds(Self) -> Int32?
 pub fn AgentSchedule::id(Self) -> String
 pub fn AgentSchedule::payload(Self) -> @js_core.Any
-pub fn AgentSchedule::time(Self) -> Int
+pub fn AgentSchedule::time(Self) -> Int32
 pub fn AgentSchedule::type_(Self) -> String
 
 pub(all) struct AgentScheduleCriteria {
   description : String?
   id : String?
   type_ : String?
-  startTime : Int?
-  endTime : Int?
+  startTime : Int32?
+  endTime : Int32?
 }
 pub fn AgentScheduleCriteria::default() -> Self
 pub fn AgentScheduleCriteria::to_js(Self) -> @js_core.Any

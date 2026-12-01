@@ -243,7 +243,7 @@ pub async fn DurableObjectStorage::get_multiple(
   keys : Array[String],
 ) -> @core.Any {
   let promise : @core.Promise[@core.Any] = @core.any(self)
-    ._call("get", [@core.any(keys)])
+    ._call("get", [@core.any(FixedArray::from_array(keys[:]))])
     .cast()
   promise.wait()
 }
@@ -256,7 +256,7 @@ pub async fn DurableObjectStorage::get_multiple_with_options(
   options : DurableObjectGetOptions,
 ) -> @core.Any {
   let promise : @core.Promise[@core.Any] = @core.any(self)
-    ._call("get", [@core.any(keys), options.to_js()])
+    ._call("get", [@core.any(FixedArray::from_array(keys[:])), options.to_js()])
     .cast()
   promise.wait()
 }
@@ -343,9 +343,9 @@ pub async fn DurableObjectStorage::delete_with_options(
 pub async fn DurableObjectStorage::delete_multiple(
   self : DurableObjectStorage,
   keys : Array[String],
-) -> Int {
-  let promise : @core.Promise[Int] = @core.any(self)
-    ._call("delete", [@core.any(keys)])
+) -> Int32 {
+  let promise : @core.Promise[Int32] = @core.any(self)
+    ._call("delete", [@core.any(FixedArray::from_array(keys[:]))])
     .cast()
   promise.wait()
 }
@@ -356,9 +356,12 @@ pub async fn DurableObjectStorage::delete_multiple_with_options(
   self : DurableObjectStorage,
   keys : Array[String],
   options : DurableObjectPutOptions,
-) -> Int {
-  let promise : @core.Promise[Int] = @core.any(self)
-    ._call("delete", [@core.any(keys), options.to_js()])
+) -> Int32 {
+  let promise : @core.Promise[Int32] = @core.any(self)
+    ._call("delete", [
+      @core.any(FixedArray::from_array(keys[:])),
+      options.to_js(),
+    ])
     .cast()
   promise.wait()
 }
@@ -425,8 +428,8 @@ pub async fn DurableObjectStorage::transaction(
 /// Get current alarm time
 pub async fn DurableObjectStorage::get_alarm(
   self : DurableObjectStorage,
-) -> Int? {
-  let promise : @core.Promise[Int?] = @core.any(self)
+) -> Int32? {
+  let promise : @core.Promise[Int32?] = @core.any(self)
     ._call("getAlarm", [])
     .cast()
   promise.wait()
@@ -437,8 +440,8 @@ pub async fn DurableObjectStorage::get_alarm(
 pub async fn DurableObjectStorage::get_alarm_with_options(
   self : DurableObjectStorage,
   options : DurableObjectGetAlarmOptions,
-) -> Int? {
-  let promise : @core.Promise[Int?] = @core.any(self)
+) -> Int32? {
+  let promise : @core.Promise[Int32?] = @core.any(self)
     ._call("getAlarm", [options.to_js()])
     .cast()
   promise.wait()
@@ -448,7 +451,7 @@ pub async fn DurableObjectStorage::get_alarm_with_options(
 /// Set an alarm
 pub async fn DurableObjectStorage::set_alarm(
   self : DurableObjectStorage,
-  scheduled_time : Int,
+  scheduled_time : Int32,
 ) -> Unit {
   let promise : @core.Promise[Unit] = @core.any(self)
     ._call("setAlarm", [@core.any(scheduled_time)])
@@ -460,7 +463,7 @@ pub async fn DurableObjectStorage::set_alarm(
 /// Set alarm with options
 pub async fn DurableObjectStorage::set_alarm_with_options(
   self : DurableObjectStorage,
-  scheduled_time : Int,
+  scheduled_time : Int32,
   options : DurableObjectSetAlarmOptions,
 ) -> Unit {
   let promise : @core.Promise[Unit] = @core.any(self)
@@ -560,7 +563,7 @@ pub(all) struct DurableObjectListOptions {
   end : String?
   prefix : String?
   reverse : Bool?
-  limit : Int?
+  limit : Int32?
   allowConcurrency : Bool?
   noCache : Bool?
 }
@@ -647,7 +650,7 @@ pub fn AlarmInfo::as_any(self : AlarmInfo) -> @core.Any = "%identity"
 ///|
 /// Get the number of times this alarm has been retried
 /// Starts at 0 for the first attempt
-pub fn AlarmInfo::retry_count(self : AlarmInfo) -> Int {
+pub fn AlarmInfo::retry_count(self : AlarmInfo) -> Int32 {
   self.as_any()["retryCount"].cast()
 }
 
@@ -687,7 +690,7 @@ pub async fn DurableObjectTransaction::get_multiple(
   keys : Array[String],
 ) -> @core.Any {
   let promise : @core.Promise[@core.Any] = @core.any(self)
-    ._call("get", [@core.any(keys)])
+    ._call("get", [@core.any(FixedArray::from_array(keys[:]))])
     .cast()
   promise.wait()
 }
@@ -734,9 +737,9 @@ pub async fn DurableObjectTransaction::delete(
 pub async fn DurableObjectTransaction::delete_multiple(
   self : DurableObjectTransaction,
   keys : Array[String],
-) -> Int {
-  let promise : @core.Promise[Int] = @core.any(self)
-    ._call("delete", [@core.any(keys)])
+) -> Int32 {
+  let promise : @core.Promise[Int32] = @core.any(self)
+    ._call("delete", [@core.any(FixedArray::from_array(keys[:]))])
     .cast()
   promise.wait()
 }
@@ -787,8 +790,8 @@ pub fn DurableObjectTransaction::rollback(
 /// Get alarm in transaction
 pub async fn DurableObjectTransaction::get_alarm(
   self : DurableObjectTransaction,
-) -> Int? {
-  let promise : @core.Promise[Int?] = @core.any(self)
+) -> Int32? {
+  let promise : @core.Promise[Int32?] = @core.any(self)
     ._call("getAlarm", [])
     .cast()
   promise.wait()
@@ -798,7 +801,7 @@ pub async fn DurableObjectTransaction::get_alarm(
 /// Set alarm in transaction
 pub async fn DurableObjectTransaction::set_alarm(
   self : DurableObjectTransaction,
-  scheduled_time : Int,
+  scheduled_time : Int32,
 ) -> Unit {
   let promise : @core.Promise[Unit] = @core.any(self)
     ._call("setAlarm", [@core.any(scheduled_time)])
@@ -897,7 +900,7 @@ pub fn SqlStorage::exec3(
 
 ///|
 /// Get the current database size in bytes
-pub fn SqlStorage::database_size(self : SqlStorage) -> Int {
+pub fn SqlStorage::database_size(self : SqlStorage) -> Int32 {
   self.as_any()["databaseSize"].cast()
 }
 
@@ -912,18 +915,18 @@ pub fn SqlStorageCursor::as_any(self : SqlStorageCursor) -> @core.Any = "%identi
 ///|
 /// Get column names in order
 pub fn SqlStorageCursor::column_names(self : SqlStorageCursor) -> Array[String] {
-  self.as_any()["columnNames"].cast()
+  Array::from_fixed_array(self.as_any()["columnNames"].cast())
 }
 
 ///|
 /// Get the number of rows read so far
-pub fn SqlStorageCursor::rows_read(self : SqlStorageCursor) -> Int {
+pub fn SqlStorageCursor::rows_read(self : SqlStorageCursor) -> Int32 {
   self.as_any()["rowsRead"].cast()
 }
 
 ///|
 /// Get the number of rows written so far
-pub fn SqlStorageCursor::rows_written(self : SqlStorageCursor) -> Int {
+pub fn SqlStorageCursor::rows_written(self : SqlStorageCursor) -> Int32 {
   self.as_any()["rowsWritten"].cast()
 }
 
@@ -939,7 +942,7 @@ pub fn SqlStorageCursor::next(
 ///|
 /// Convert all remaining cursor values to an array of row objects
 pub fn SqlStorageCursor::to_array(self : SqlStorageCursor) -> Array[@core.Any] {
-  self.as_any()._call("toArray", []).cast()
+  @core.array_from(self.as_any()._call("toArray", []))
 }
 
 ///|

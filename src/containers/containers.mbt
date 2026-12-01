@@ -12,10 +12,10 @@ pub fn Container::as_any(self : Container) -> @core.Any = "%identity"
 pub async fn Container::list_processes(
   self : Container,
 ) -> Array[ContainerProcess] {
-  let promise : @core.Promise[Array[ContainerProcess]] = @core.any(self)
+  let promise : @core.Promise[FixedArray[ContainerProcess]] = @core.any(self)
     ._call("listProcesses", [])
     .cast()
-  promise.wait()
+  Array::from_fixed_array(promise.wait())
 }
 
 ///|
@@ -53,7 +53,7 @@ pub async fn Container::exec(
 pub async fn Container::container_fetch(
   self : Container,
   request : @core.Any,
-  port : Int,
+  port : Int32,
 ) -> @core.Any {
   let options = @core.new_object()
   options["port"] = @core.any(port)
@@ -68,7 +68,7 @@ pub async fn Container::container_fetch(
 pub async fn Container::ws_connect(
   self : Container,
   request : @core.Any,
-  port : Int,
+  port : Int32,
 ) -> @core.Any {
   let options = @core.new_object()
   options["port"] = @core.any(port)
@@ -109,7 +109,7 @@ pub fn ContainerProcess::status(self : ContainerProcess) -> String {
 /// Wait for a port to become available on the process.
 pub async fn ContainerProcess::wait_for_port(
   self : ContainerProcess,
-  port : Int,
+  port : Int32,
   options : WaitForPortOptions,
 ) -> Unit {
   let promise : @core.Promise[Unit] = @core.any(self)
@@ -140,7 +140,7 @@ pub async fn ContainerProcess::get_logs(self : ContainerProcess) -> @core.Any {
 /// Options for `ContainerProcess::wait_for_port`.
 pub(all) struct WaitForPortOptions {
   mode : String? // "tcp" | "http"
-  timeout : Int? // milliseconds
+  timeout : Int32? // milliseconds
 }
 
 ///|

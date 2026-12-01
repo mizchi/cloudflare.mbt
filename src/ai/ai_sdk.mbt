@@ -83,7 +83,7 @@ pub async fn Ai::run(self : Ai, model : String, input : @core.Any) -> @core.Any 
 
 ///|
 pub fn Ai::get_logs(self : Ai) -> Array[String] {
-  self.as_any()._call("getLogs", []).cast()
+  Array::from_fixed_array(self.as_any()._call("getLogs", []).cast())
 }
 
 ///|

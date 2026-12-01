@@ -39,7 +39,7 @@ pub fn QueueContentType::to_string(self : QueueContentType) -> String {
 ///|
 pub(all) struct QueueSendOptions {
   contentType : QueueContentType?
-  delaySeconds : Int?
+  delaySeconds : Int32?
 }
 
 ///|
@@ -56,7 +56,7 @@ pub fn QueueSendOptions::to_js(self : QueueSendOptions) -> @core.Any {
 
 ///|
 pub(all) struct QueueSendBatchOptions {
-  delaySeconds : Int?
+  delaySeconds : Int32?
 }
 
 ///|
@@ -72,7 +72,7 @@ pub fn QueueSendBatchOptions::to_js(self : QueueSendBatchOptions) -> @core.Any {
 pub(all) struct MessageSendRequest {
   body : @core.Any
   contentType : QueueContentType?
-  delaySeconds : Int?
+  delaySeconds : Int32?
 }
 
 ///|
@@ -90,7 +90,7 @@ pub fn MessageSendRequest::to_js(self : MessageSendRequest) -> @core.Any {
 
 ///|
 pub(all) struct QueueRetryOptions {
-  delaySeconds : Int?
+  delaySeconds : Int32?
 }
 
 ///|
@@ -159,7 +159,7 @@ pub fn QueueMessage::body(self : QueueMessage) -> @core.Any {
 }
 
 ///|
-pub fn QueueMessage::attempts(self : QueueMessage) -> Int {
+pub fn QueueMessage::attempts(self : QueueMessage) -> Int32 {
   self.as_any()["attempts"].cast()
 }
 
@@ -190,7 +190,7 @@ pub fn QueueMessageBatch::as_any(self : QueueMessageBatch) -> @core.Any = "%iden
 pub fn QueueMessageBatch::messages(
   self : QueueMessageBatch,
 ) -> Array[QueueMessage] {
-  self.as_any()["messages"].cast()
+  Array::from_fixed_array(self.as_any()["messages"].cast())
 }
 
 ///|
@@ -223,7 +223,7 @@ pub fn QueueEvent::as_any(self : QueueEvent) -> @core.Any = "%identity"
 
 ///|
 pub fn QueueEvent::messages(self : QueueEvent) -> Array[QueueMessage] {
-  self.as_any()["messages"].cast()
+  Array::from_fixed_array(self.as_any()["messages"].cast())
 }
 
 ///|

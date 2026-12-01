@@ -31,7 +31,7 @@ extern "js" fn make_request(url : String) -> @http.Request =
   #| (url) => new Request(url)
 
 ///|
-extern "js" fn response_status(response : @http.Response) -> Int =
+extern "js" fn response_status(response : @http.Response) -> Int32 =
   #| (response) => response.status
 
 ///|
@@ -46,7 +46,7 @@ extern "js" fn durable_stub_id(stub : @cloudflare.DurableObjectStub) -> String =
   #| (stub) => String(stub.id)
 
 ///|
-extern "js" fn route_agent_email_calls() -> Int =
+extern "js" fn route_agent_email_calls() -> Int32 =
   #| () => globalThis.__moonbit_cloudflare_agents_calls__.routeAgentEmail
 
 ///|
@@ -62,7 +62,7 @@ extern "js" fn get_agent_by_name_location_hint() -> String =
   #| () => globalThis.__moonbit_cloudflare_agents_calls__.getAgentByNameLocationHint
 
 ///|
-extern "js" fn make_fake_agent() -> Agent =
+extern "js" fn make_fake_agent() -> @agents.Agent =
   #| () => {
   #|   let state = undefined;
   #|   const schedules = new Map();
@@ -106,33 +106,33 @@ extern "js" fn make_fake_agent() -> Agent =
   #| }
 
 ///|
-extern "js" fn object_get_int(obj : @core.Any, key : String) -> Int =
+extern "js" fn object_get_int(obj : @core.Any, key : String) -> Int32 =
   #| (obj, key) => Number(obj[key] ?? 0)
 
 ///|
 async test "agents bindings" {
   install_agents_stub()
   let env = @core.new_object()
-  let some_response = route_agent_request(
+  let some_response = @agents.route_agent_request(
     make_request("https://example.com/ok"),
     env,
   )
   let status = some_response.map(response_status).unwrap_or(0)
   assert_eq(status, 201)
-  let none_response = route_agent_request(
+  let none_response = @agents.route_agent_request(
     make_request("https://example.com/none"),
     env,
   )
   assert_true(none_response is None)
   let email = @core.new_object()
-  route_agent_email(email, env)
+  @agents.route_agent_email(email, env)
   assert_eq(route_agent_email_calls(), 1)
   let agent_ns = make_fake_namespace()
-  let options = AgentLookupOptions::{
+  let options = @agents.AgentLookupOptions::{
     jurisdiction: Some("eu"),
     locationHint: Some("enam"),
   }
-  let stub = get_agent_by_name(agent_ns, "assistant", options~)
+  let stub = @agents.get_agent_by_name(agent_ns, "assistant", options~)
   assert_eq(durable_stub_id(stub), "id:assistant")
   assert_eq(get_agent_by_name_name(), "assistant")
   assert_eq(get_agent_by_name_jurisdiction(), "eu")

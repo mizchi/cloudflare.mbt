@@ -68,11 +68,11 @@ extern "js" fn sandbox_stub_normalize_id() -> Bool =
   #| () => globalThis.__moonbit_cloudflare_sandbox_sdk_calls__.normalizeId
 
 ///|
-extern "js" fn sandbox_stub_proxy_calls() -> Int =
+extern "js" fn sandbox_stub_proxy_calls() -> Int32 =
   #| () => globalThis.__moonbit_cloudflare_sandbox_sdk_calls__.proxyCalls
 
 ///|
-extern "js" fn sandbox_response_status(response : @http.Response) -> Int =
+extern "js" fn sandbox_response_status(response : @http.Response) -> Int32 =
   #| (response) => response.status
 
 ///|
@@ -93,17 +93,17 @@ async test "sandbox sdk bindings" {
   let ns = make_sandbox_namespace()
   let options = @core.new_object()
   options["normalizeId"] = @core.any(true)
-  let sandbox = get_sandbox(ns, "my-sandbox", options~)
+  let sandbox = @sandbox.get_sandbox(ns, "my-sandbox", options~)
   assert_eq(sandbox_stub_id(), "my-sandbox")
   assert_true(sandbox_stub_normalize_id())
 
   let proxy_env = @core.new_object()
-  let proxy_response = proxy_to_sandbox(
+  let proxy_response = @sandbox.proxy_to_sandbox(
     sandbox_make_request("https://example.com/proxy"),
     proxy_env,
   )
   assert_eq(proxy_response.map(sandbox_response_status).unwrap_or(0), 200)
-  let proxy_none = proxy_to_sandbox(
+  let proxy_none = @sandbox.proxy_to_sandbox(
     sandbox_make_request("https://example.com/proxy-none"),
     proxy_env,
   )

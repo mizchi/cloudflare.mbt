@@ -15,7 +15,7 @@ fn email_as_string_option(value : @core.Any) -> String? {
 }
 
 ///|
-fn email_as_int_option(value : @core.Any) -> Int? {
+fn email_as_int_option(value : @core.Any) -> Int32? {
   if email_is_js_nullish(value) {
     None
   } else {
@@ -74,7 +74,7 @@ pub fn EmailMessage::headers(self : EmailMessage) -> @http.Headers? {
 }
 
 ///|
-pub fn EmailMessage::raw_size(self : EmailMessage) -> Int? {
+pub fn EmailMessage::raw_size(self : EmailMessage) -> Int32? {
   email_as_int_option(self.as_any()["rawSize"])
 }
 
@@ -122,7 +122,9 @@ pub fn ForwardableEmailMessage::headers(
 }
 
 ///|
-pub fn ForwardableEmailMessage::raw_size(self : ForwardableEmailMessage) -> Int {
+pub fn ForwardableEmailMessage::raw_size(
+  self : ForwardableEmailMessage,
+) -> Int32 {
   self.as_any()["rawSize"].cast()
 }
 

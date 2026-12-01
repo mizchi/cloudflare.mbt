@@ -178,7 +178,7 @@ pub async fn R2Bucket::delete_multiple(
 /// List objects in the bucket
 pub async fn R2Bucket::list(
   self : Self,
-  limit? : Int,
+  limit? : Int32,
   prefix? : String,
   cursor? : String,
   delimiter? : String,
@@ -193,10 +193,6 @@ pub async fn R2Bucket::list(
     include_ is None {
     self.as_any()._call("list", []).cast()
   } else {
-    let include_js : @core.Any? = match include_ {
-      Some(inc) => Some(@core.any(@core.any(inc)))
-      None => None
-    }
     let entries : Array[(String, @core.Any)] = []
     if limit is Some(v) {
       entries.push(("limit", @core.any(v)))
@@ -213,8 +209,8 @@ pub async fn R2Bucket::list(
     if startAfter is Some(v) {
       entries.push(("startAfter", @core.any(v)))
     }
-    if include_js is Some(v) {
-      entries.push(("include", v))
+    if include_ is Some(v) {
+      entries.push(("include", @core.any(FixedArray::from_array(v[:]))))
     }
     let opts = @core.from_entries(entries)
     self.as_any()._call("list", [opts]).cast()
@@ -304,9 +300,9 @@ pub(all) struct R2Conditional {
 ///|
 /// Range options for R2 get operations
 pub(all) struct R2Range {
-  offset : Int?
-  length : Int?
-  suffix : Int?
+  offset : Int32?
+  length : Int32?
+  suffix : Int32?
 }
 
 ///|
@@ -366,7 +362,7 @@ pub fn R2Object::version(self : Self) -> String {
 
 ///|
 /// Get object size
-pub fn R2Object::size(self : Self) -> Int {
+pub fn R2Object::size(self : Self) -> Int32 {
   self.as_any()["size"].cast()
 }
 
@@ -463,7 +459,7 @@ pub fn R2Objects::as_any(self : R2Objects) -> @core.Any = "%identity"
 ///|
 /// Get the objects array
 pub fn R2Objects::objects(self : R2Objects) -> Array[R2Object] {
-  self.as_any()["objects"].cast()
+  Array::from_fixed_array(self.as_any()["objects"].cast())
 }
 
 ///|
@@ -490,7 +486,7 @@ pub fn R2Objects::delimited_prefixes(self : R2Objects) -> Array[String] {
   if @core.typeof_(dp) == "undefined" || @core.is_null(dp) {
     []
   } else {
-    dp.cast()
+    Array::from_fixed_array(dp.cast())
   }
 }
 
@@ -518,7 +514,7 @@ pub fn R2MultipartUpload::uploadId(self : Self) -> String {
 /// Upload a part
 pub async fn R2MultipartUpload::upload_part(
   self : Self,
-  part_number : Int,
+  part_number : Int32,
   value : @core.Any,
 ) -> R2UploadedPart {
   let promise : @js_async.Promise[R2UploadedPart] = self
@@ -560,7 +556,7 @@ pub async fn R2MultipartUpload::complete(
 ///|
 /// Uploaded part information
 pub(all) struct R2UploadedPart {
-  partNumber : Int
+  partNumber : Int32
   etag : String
 }
 

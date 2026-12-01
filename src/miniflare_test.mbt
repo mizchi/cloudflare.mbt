@@ -16,7 +16,7 @@ async test "D1 basic operations" {
     .prepare("INSERT INTO users (name, email) VALUES (?, ?)")
     .bind2(@core.any("Alice"), @core.any("alice@example.com"))
     .run()
-  let last_id : Int? = insert_result
+  let last_id : Int32? = insert_result
     .meta()
     .map(fn(m) { m.last_row_id().unwrap_or(0) })
   assert_true(last_id is Some(_))
@@ -39,10 +39,19 @@ async test "D1 basic operations" {
   let count_row : @core.Any? = d1
     .prepare("SELECT COUNT(*) as count FROM users")
     .first()
-  let count : Int = count_row
+  let count : Int32 = count_row
     .map(fn(r : @core.Any) { @cloudflare.js_number_to_int(r["count"]) })
     .unwrap_or(0)
   assert_eq(count, 1)
+
+  let results = d1.batch([d1.prepare("SELECT name FROM users")])
+  assert_eq(results.length(), 1)
+  let rows = results[0].get_results()
+  assert_eq(rows.length(), 1)
+  assert_eq((rows[0]["name"].cast() : String), "Alice")
+  let raw = d1.prepare("SELECT name FROM users").raw()
+  assert_eq(raw.length(), 1)
+  assert_true(@core.is_array(raw[0]))
   mf.dispose()
 }
 
@@ -93,7 +102,7 @@ async test "KV JSON operations" {
   match json_value {
     Some(obj) => {
       let name : String = obj["name"].cast()
-      let count : Int = @cloudflare.js_number_to_int(obj["count"])
+      let count : Int32 = @cloudflare.js_number_to_int(obj["count"])
       assert_eq(name, "test")
       assert_eq(count, 42)
     }
@@ -117,7 +126,7 @@ async test "KV list operations" {
   let kv = mf.get_kv_namespace("TEST_KV")
 
   // Put multiple keys
-  kv.put("prefix:a", "value_a")
+  kv.put("prefix:a", "value_a", metadata=@core.any("meta_a"))
   kv.put("prefix:b", "value_b")
   kv.put("other:c", "value_c")
 
@@ -128,10 +137,19 @@ async test "KV list operations" {
   // List with prefix
   let prefix_result = kv.list(prefix="prefix:")
   assert_eq(prefix_result.keys.length(), 2)
+  assert_eq(prefix_result.keys[0].name, "prefix:a")
+  assert_eq((prefix_result.keys[0].metadata.unwrap().cast() : String), "meta_a")
+  assert_true(prefix_result.keys[1].metadata is None)
+  assert_true(@core.is_array(prefix_result.as_any()["keys"]))
+  let found = kv.get_with_metadata("prefix:a")
+  assert_eq((found.value.unwrap().cast() : String), "value_a")
+  let missing = kv.get_with_metadata("missing")
+  assert_true(missing.value is None && missing.metadata is None)
 
   // List with limit
   let limited_result = kv.list(limit=1)
   assert_eq(limited_result.keys.length(), 1)
+  assert_true(limited_result.cursor is Some(_))
   mf.dispose()
 }
 

@@ -18,6 +18,9 @@ pub impl Show for D1Error with fn output(self, logger) {
 }
 
 ///|
+pub extend D1Error with Show::{to_string, output}
+
+///|
 #external
 pub type D1Database
 
@@ -57,11 +60,11 @@ pub async fn D1Database::batch(
     @core.any(stmts_js)._call("push", [@core.any(statements[i])]) |> ignore
     i = i + 1
   }
-  let promise : @js_async.Promise[Array[D1Result]] = self
+  let promise : @js_async.Promise[FixedArray[D1Result]] = self
     .as_any()
     ._call("batch", [@core.any(stmts_js)])
     .cast()
-  promise.wait() catch {
+  Array::from_fixed_array(promise.wait()) catch {
     err => raise D1Error(err.to_string())
   }
 }
@@ -220,8 +223,8 @@ pub async fn D1PreparedStatement::raw(
     let opts = @core.from_entries(entries)
     self.as_any()._call("raw", [opts])
   }
-  let promise : @js_async.Promise[Array[@core.Any]] = promise_any.cast()
-  promise.wait() catch {
+  let promise : @js_async.Promise[FixedArray[@core.Any]] = promise_any.cast()
+  Array::from_fixed_array(promise.wait()) catch {
     err => raise D1Error(err.to_string())
   }
 }
@@ -278,7 +281,7 @@ pub fn D1Result::results_raw(self : D1Result) -> @core.Any {
 ///
 /// Note: The returned array is a snapshot and should be treated as immutable.
 pub fn D1Result::get_results(self : D1Result) -> Array[@core.Any] {
-  self.results_raw().cast()
+  @core.array_from(self.results_raw())
 }
 
 ///|
@@ -302,7 +305,7 @@ pub fn D1Meta::duration(self : D1Meta) -> Double? {
 
 ///|
 /// Number of rows read
-pub fn D1Meta::rows_read(self : D1Meta) -> Int? {
+pub fn D1Meta::rows_read(self : D1Meta) -> Int32? {
   let v = self.as_any()["rows_read"]
   if @core.typeof_(v) == "undefined" || @core.is_null(v) {
     None
@@ -313,7 +316,7 @@ pub fn D1Meta::rows_read(self : D1Meta) -> Int? {
 
 ///|
 /// Number of rows written
-pub fn D1Meta::rows_written(self : D1Meta) -> Int? {
+pub fn D1Meta::rows_written(self : D1Meta) -> Int32? {
   let v = self.as_any()["rows_written"]
   if @core.typeof_(v) == "undefined" || @core.is_null(v) {
     None
@@ -324,7 +327,7 @@ pub fn D1Meta::rows_written(self : D1Meta) -> Int? {
 
 ///|
 /// Last inserted row ID
-pub fn D1Meta::last_row_id(self : D1Meta) -> Int? {
+pub fn D1Meta::last_row_id(self : D1Meta) -> Int32? {
   let v = self.as_any()["last_row_id"]
   if @core.typeof_(v) == "undefined" || @core.is_null(v) {
     None
@@ -346,7 +349,7 @@ pub fn D1Meta::changed_db(self : D1Meta) -> Bool? {
 
 ///|
 /// Number of rows changed
-pub fn D1Meta::changes(self : D1Meta) -> Int? {
+pub fn D1Meta::changes(self : D1Meta) -> Int32? {
   let v = self.as_any()["changes"]
   if @core.typeof_(v) == "undefined" || @core.is_null(v) {
     None
@@ -357,7 +360,7 @@ pub fn D1Meta::changes(self : D1Meta) -> Int? {
 
 ///|
 /// Database size after query
-pub fn D1Meta::size_after(self : D1Meta) -> Int? {
+pub fn D1Meta::size_after(self : D1Meta) -> Int32? {
   let v = self.as_any()["size_after"]
   if @core.typeof_(v) == "undefined" || @core.is_null(v) {
     None
@@ -376,7 +379,7 @@ pub fn D1ExecResult::as_any(self : D1ExecResult) -> @core.Any = "%identity"
 
 ///|
 /// Number of statements executed
-pub fn D1ExecResult::count(self : D1ExecResult) -> Int {
+pub fn D1ExecResult::count(self : D1ExecResult) -> Int32 {
   self.as_any()["count"].cast()
 }
 
@@ -420,10 +423,10 @@ extern "js" fn js_number_to_int64_ffi(value : @core.Any) -> Int64 =
 
 ///|
 /// Convert a JavaScript number from D1 result to MoonBit Int (32-bit)
-pub fn js_number_to_int(value : @core.Any) -> Int {
+pub fn js_number_to_int(value : @core.Any) -> Int32 {
   js_number_to_int_ffi(value)
 }
 
 ///|
-extern "js" fn js_number_to_int_ffi(value : @core.Any) -> Int =
+extern "js" fn js_number_to_int_ffi(value : @core.Any) -> Int32 =
   #| (n) => (typeof n === 'number' ? n : Number(n)) | 0

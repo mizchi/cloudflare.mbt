@@ -46,7 +46,7 @@ pub fn get_signaling_handler() -> @cloudflare.CloudflareFetchHandler {
     env : @cloudflare.CloudflareEnv,
     _ctx : @cloudflare.CloudflareContext,
   ) -> Response {
-    let url = URL::new(req.url)
+    let url = URL(req.url)
     let pathname = url.pathname
     if pathname == "/" {
       Response::html(
@@ -149,7 +149,7 @@ pub fn get_snapshot_json() -> @core.Any {
 /// Get filtered snapshot for specific namespaces (for Topic-filtered Star).
 /// namespaces_js is a JS Array of namespace strings.
 pub fn get_filtered_snapshot_json(namespaces_js : @core.Any) -> @core.Any {
-  let len : Int = namespaces_js["length"].cast()
+  let len : Int32 = namespaces_js["length"].cast()
   let namespaces : Array[String] = []
   for i in 0..<len {
     let ns : String = namespaces_js[i.to_string()].cast()
