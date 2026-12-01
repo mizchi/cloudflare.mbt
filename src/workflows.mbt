@@ -63,7 +63,7 @@ pub async fn Workflow::create_batch(
     ._call("createBatch", [@core.any(batch_js)])
     .cast()
   let result = promise.wait()
-  let len : Int = result["length"].cast()
+  let len : Int32 = result["length"].cast()
   let instances : Array[WorkflowInstance] = []
   let mut j = 0
   while j < len {
@@ -518,7 +518,7 @@ pub fn WorkflowStepConfig::new(
 ///|
 /// Retry configuration for workflow steps
 pub(all) struct WorkflowRetryConfig {
-  limit : Int // Max number of retries
+  limit : Int32 // Max number of retries
   delay : String // Delay between retries (e.g., "5 second")
   backoff : String // "constant" or "exponential"
 }
@@ -536,7 +536,7 @@ pub fn WorkflowRetryConfig::to_js(self : WorkflowRetryConfig) -> @core.Any {
 ///|
 /// Create constant backoff retry config
 pub fn WorkflowRetryConfig::constant(
-  limit : Int,
+  limit : Int32,
   delay : String,
 ) -> WorkflowRetryConfig {
   { limit, delay, backoff: "constant", }
@@ -545,7 +545,7 @@ pub fn WorkflowRetryConfig::constant(
 ///|
 /// Create exponential backoff retry config
 pub fn WorkflowRetryConfig::exponential(
-  limit : Int,
+  limit : Int32,
   delay : String,
 ) -> WorkflowRetryConfig {
   { limit, delay, backoff: "exponential", }

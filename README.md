@@ -8,6 +8,7 @@ MoonBit bindings for Cloudflare Workers APIs
 - **D1**: Serverless SQL database
 - **R2**: Object storage
 - **Durable Objects**: Stateful serverless objects
+- **Dynamic Workers**: Worker Loader and isolated Durable Object Facets
 - **Queues**: Message queues
 - **Workers AI / AI SDK**: Model inference and SDK wrapper
 - **Analytics Engine**: Analytics data points
@@ -23,7 +24,7 @@ Add the Cloudflare bindings and the JavaScript modules your code imports to `moo
 
 ```moonbit
 import {
-  "mizchi/cloudflare@0.1.12",
+  "mizchi/cloudflare@0.1.13",
   "mizchi/js_core@0.13.0",
   "mizchi/js_web@0.13.0",
 }

@@ -23,7 +23,7 @@ pub fn Hyperdrive::host(self : Hyperdrive) -> String {
 }
 
 ///|
-pub fn Hyperdrive::port(self : Hyperdrive) -> Int {
+pub fn Hyperdrive::port(self : Hyperdrive) -> Int32 {
   self.as_any()["port"].cast()
 }
 

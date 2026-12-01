@@ -4,17 +4,23 @@
 
 ///|
 /// Create JSON response
-extern "js" fn cms_json_response(body : String, status : Int) -> @http.Response =
+extern "js" fn cms_json_response(
+  body : String,
+  status : Int32,
+) -> @http.Response =
   #| (body, status) => new Response(body, { status, headers: { "Content-Type": "application/json" } })
 
 ///|
 /// Create HTML response
-extern "js" fn cms_html_response(body : String, status : Int) -> @http.Response =
+extern "js" fn cms_html_response(
+  body : String,
+  status : Int32,
+) -> @http.Response =
   #| (body, status) => new Response(body, { status, headers: { "Content-Type": "text/html; charset=utf-8" } })
 
 ///|
 /// Get current timestamp
-extern "js" fn get_timestamp() -> Int =
+extern "js" fn get_timestamp() -> Int32 =
   #| () => Date.now()
 
 ///|
@@ -76,7 +82,7 @@ pub fn get_cms_handler() -> @cloudflare.CloudflareFetchHandler {
     _ctx : @cloudflare.CloudflareContext,
   ) -> @http.Response {
     let url_str = req.url
-    let url = @url.URL::new(url_str)
+    let url = @url.URL(url_str)
     let pathname = url.pathname
     let req_method = get_request_method(req)
 

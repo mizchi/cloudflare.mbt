@@ -6,7 +6,7 @@
 /// Create JSON response (local to HTMLRewriter handler)
 extern "js" fn rewriter_json_response(
   body : String,
-  status : Int,
+  status : Int32,
 ) -> @http.Response =
   #| (body, status) => new Response(body, { status, headers: { "Content-Type": "application/json" } })
 
@@ -23,7 +23,7 @@ extern "js" fn js_string_replace(
 /// Create HTML response
 extern "js" fn rewriter_html_response(
   body : String,
-  status : Int,
+  status : Int32,
 ) -> @http.Response =
   #| (body, status) => new Response(body, { status, headers: { "Content-Type": "text/html" } })
 
@@ -32,7 +32,7 @@ fn handle_html_rewriter_request(
   req : @cloudflare.CloudflareRequest,
 ) -> @http.Response raise {
   let url_str = req.url
-  let url = @url.URL::new(url_str)
+  let url = @url.URL(url_str)
   let pathname = url.pathname
 
   // Route handling for HTMLRewriter operations

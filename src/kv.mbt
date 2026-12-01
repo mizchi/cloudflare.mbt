@@ -11,10 +11,20 @@ pub fn KVNamespace::as_any(self : KVNamespace) -> @core.Any = "%identity"
 extern "js" fn KVNamespace::get_impl(
   self : Self,
   key : String,
-  options : @core.Any?,
+) -> @js_async.Promise[String?] =
+  #| async (self, key) => {
+  #|   const result = await self.get(key);
+  #|   return result === null ? undefined : result;
+  #| }
+
+///|
+extern "js" fn KVNamespace::get_with_options_impl(
+  self : Self,
+  key : String,
+  options : @core.Any,
 ) -> @js_async.Promise[String?] =
   #| async (self, key, options) => {
-  #|   const result = options === undefined ? await self.get(key) : await self.get(key, options);
+  #|   const result = await self.get(key, options);
   #|   return result === null ? undefined : result;
   #| }
 
@@ -25,7 +35,7 @@ pub async fn KVNamespace::get(
   self : Self,
   key : String,
   type_? : String,
-  cacheTtl? : Int,
+  cacheTtl? : Int32,
 ) -> String? {
   let options = if type_ is None && cacheTtl is None {
     None
@@ -39,7 +49,10 @@ pub async fn KVNamespace::get(
     }
     Some(@core.from_entries(entries))
   }
-  self.get_impl(key, options).wait()
+  match options {
+    None => self.get_impl(key).wait()
+    Some(value) => self.get_with_options_impl(key, value).wait()
+  }
 }
 
 ///|
@@ -84,7 +97,7 @@ pub async fn KVNamespace::get_with_metadata(
   self : Self,
   key : String,
   type_? : String,
-  cacheTtl? : Int,
+  cacheTtl? : Int32,
 ) -> KVValueWithMetadata {
   let entries : Array[(String, @core.Any)] = []
   entries.push(("type", @core.any(type_.unwrap_or("text"))))
@@ -92,11 +105,15 @@ pub async fn KVNamespace::get_with_metadata(
     entries.push(("cacheTtl", @core.any(v)))
   }
   let opts_js = @core.from_entries(entries)
-  let promise : @js_async.Promise[KVValueWithMetadata] = self
+  let promise : @js_async.Promise[@core.Any] = self
     .as_any()
     ._call("getWithMetadata", [@core.any(key), @core.any(opts_js)])
     .cast()
-  promise.wait()
+  let result = promise.wait()
+  {
+    value: @core.identity_option(result["value"]),
+    metadata: @core.identity_option(result["metadata"]),
+  }
 }
 
 ///|
@@ -105,8 +122,8 @@ pub async fn KVNamespace::put(
   self : Self,
   key : String,
   value : String,
-  expiration? : Int,
-  expirationTtl? : Int,
+  expiration? : Int32,
+  expirationTtl? : Int32,
   metadata? : @core.Any,
 ) -> Unit {
   let promise : @js_async.Promise[Unit] = if expiration is None &&
@@ -164,10 +181,10 @@ pub async fn KVNamespace::delete(self : Self, key : String) -> Unit {
 pub async fn KVNamespace::list(
   self : Self,
   prefix? : String,
-  limit? : Int,
+  limit? : Int32,
   cursor? : String,
 ) -> KVListResult {
-  let promise : @js_async.Promise[KVListResult] = if prefix is None &&
+  let promise : @js_async.Promise[@core.Any] = if prefix is None &&
     limit is None &&
     cursor is None {
     self.as_any()._call("list", []).cast()
@@ -185,7 +202,18 @@ pub async fn KVNamespace::list(
     let opts = @core.from_entries(entries)
     self.as_any()._call("list", [@core.any(opts)]).cast()
   }
-  promise.wait()
+  let result = promise.wait()
+  {
+    keys: @core.array_from(result["keys"]).map(fn(key) {
+      {
+        name: key["name"].cast(),
+        expiration: @core.identity_option(key["expiration"]),
+        metadata: @core.identity_option(key["metadata"]),
+      }
+    }),
+    list_complete: result["list_complete"].cast(),
+    cursor: @core.identity_option(result["cursor"]),
+  }
 }
 
 ///|
@@ -197,18 +225,37 @@ pub(all) struct KVListResult {
 }
 
 ///|
-pub fn KVListResult::as_any(self : KVListResult) -> @core.Any = "%identity"
+pub fn KVListResult::as_any(self : KVListResult) -> @core.Any {
+  let keys = self.keys.map(KVKey::as_any)
+  let result = @core.from_entries([
+    ("keys", @core.any(FixedArray::from_array(keys[:]))),
+    ("list_complete", @core.any(self.list_complete)),
+  ])
+  if self.cursor is Some(cursor) {
+    result["cursor"] = @core.any(cursor)
+  }
+  result
+}
 
 ///|
 /// Key information in list result
 pub(all) struct KVKey {
   name : String
-  expiration : Int?
+  expiration : Int32?
   metadata : @core.Any?
 }
 
 ///|
-pub fn KVKey::as_any(self : KVKey) -> @core.Any = "%identity"
+pub fn KVKey::as_any(self : KVKey) -> @core.Any {
+  let result = @core.from_entries([("name", @core.any(self.name))])
+  if self.expiration is Some(expiration) {
+    result["expiration"] = @core.any(expiration)
+  }
+  if self.metadata is Some(metadata) {
+    result["metadata"] = metadata
+  }
+  result
+}
 
 ///|
 /// Value with metadata from getWithMetadata
@@ -218,4 +265,9 @@ pub(all) struct KVValueWithMetadata {
 }
 
 ///|
-pub fn KVValueWithMetadata::as_any(self : KVValueWithMetadata) -> @core.Any = "%identity"
+pub fn KVValueWithMetadata::as_any(self : KVValueWithMetadata) -> @core.Any {
+  @core.from_entries([
+    ("value", self.value.unwrap_or(@core.null())),
+    ("metadata", self.metadata.unwrap_or(@core.null())),
+  ])
+}

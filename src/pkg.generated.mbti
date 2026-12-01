@@ -21,7 +21,7 @@ pub fn get_test_d1() -> D1Database?
 
 pub fn get_test_d1_exn() -> D1Database
 
-pub fn js_number_to_int(@js_core.Any) -> Int
+pub fn js_number_to_int(@js_core.Any) -> Int32
 
 pub fn js_number_to_int64(@js_core.Any) -> Int64
 
@@ -37,6 +37,8 @@ pub async fn verify_turnstile_token_with_fetch(@js_core.Any, String, String, opt
 pub suberror D1Error {
   D1Error(String)
 }
+pub fn D1Error::output(Self, &Logger) -> Unit
+pub fn D1Error::to_string(Self) -> String
 pub impl Show for D1Error
 
 // Types and methods
@@ -50,7 +52,7 @@ pub async fn AI::run_with_options(Self, String, @js_core.Any, @js_core.Any) -> @
 pub type AlarmInfo
 pub fn AlarmInfo::as_any(Self) -> @js_core.Any
 pub fn AlarmInfo::is_retry(Self) -> Bool
-pub fn AlarmInfo::retry_count(Self) -> Int
+pub fn AlarmInfo::retry_count(Self) -> Int32
 
 pub(all) struct AnalyticsEngineDataPoint {
   indexes : Array[@js_core.Any]?
@@ -95,6 +97,7 @@ pub fn CloudflareEnv::get_rate_limit_binding(Self, String) -> RateLimitBinding?
 pub fn CloudflareEnv::get_sandbox_namespace(Self, String) -> DurableObjectNamespace?
 pub fn CloudflareEnv::get_send_email_binding(Self, String) -> SendEmail?
 pub fn CloudflareEnv::get_string(Self, String) -> String?
+pub fn CloudflareEnv::get_worker_loader(Self, String) -> WorkerLoader?
 pub fn CloudflareEnv::get_workflow_binding(Self, String) -> Workflow?
 
 pub(all) struct CloudflareRequest {
@@ -129,19 +132,19 @@ pub fn D1Database::prepare(Self, String) -> D1PreparedStatement
 #external
 pub type D1ExecResult
 pub fn D1ExecResult::as_any(Self) -> @js_core.Any
-pub fn D1ExecResult::count(Self) -> Int
+pub fn D1ExecResult::count(Self) -> Int32
 pub fn D1ExecResult::duration(Self) -> Double
 
 #external
 pub type D1Meta
 pub fn D1Meta::as_any(Self) -> @js_core.Any
 pub fn D1Meta::changed_db(Self) -> Bool?
-pub fn D1Meta::changes(Self) -> Int?
+pub fn D1Meta::changes(Self) -> Int32?
 pub fn D1Meta::duration(Self) -> Double?
-pub fn D1Meta::last_row_id(Self) -> Int?
-pub fn D1Meta::rows_read(Self) -> Int?
-pub fn D1Meta::rows_written(Self) -> Int?
-pub fn D1Meta::size_after(Self) -> Int?
+pub fn D1Meta::last_row_id(Self) -> Int32?
+pub fn D1Meta::rows_read(Self) -> Int32?
+pub fn D1Meta::rows_written(Self) -> Int32?
+pub fn D1Meta::size_after(Self) -> Int32?
 
 #external
 pub type D1PreparedStatement
@@ -187,6 +190,13 @@ pub(all) struct DocumentHandler {
 }
 pub fn DocumentHandler::to_js(Self) -> @js_core.Any
 
+#external
+pub type DurableObjectFacets
+pub fn DurableObjectFacets::abort(Self, String, @js_core.Any) -> Unit
+pub fn DurableObjectFacets::as_any(Self) -> @js_core.Any
+pub fn DurableObjectFacets::delete(Self, String) -> Unit
+pub fn DurableObjectFacets::get(Self, String, () -> @js_core.Any) -> FacetStub
+
 pub(all) struct DurableObjectGetAlarmOptions {
   allowConcurrency : Bool?
 }
@@ -216,7 +226,7 @@ pub(all) struct DurableObjectListOptions {
   end : String?
   prefix : String?
   reverse : Bool?
-  limit : Int?
+  limit : Int32?
   allowConcurrency : Bool?
   noCache : Bool?
 }
@@ -252,6 +262,7 @@ pub(all) struct DurableObjectState {
 }
 pub fn DurableObjectState::as_any(Self) -> @js_core.Any
 pub async fn DurableObjectState::block_concurrency_while(Self, @js_core.Any) -> Unit
+pub fn DurableObjectState::facets(Self) -> DurableObjectFacets
 pub fn DurableObjectState::wait_until(Self, @js_core.Any) -> Unit
 
 #external
@@ -262,12 +273,12 @@ pub async fn DurableObjectStorage::delete_alarm(Self) -> Unit
 pub async fn DurableObjectStorage::delete_alarm_with_options(Self, DurableObjectSetAlarmOptions) -> Unit
 pub async fn DurableObjectStorage::delete_all(Self) -> Unit
 pub async fn DurableObjectStorage::delete_all_with_options(Self, DurableObjectPutOptions) -> Unit
-pub async fn DurableObjectStorage::delete_multiple(Self, Array[String]) -> Int
-pub async fn DurableObjectStorage::delete_multiple_with_options(Self, Array[String], DurableObjectPutOptions) -> Int
+pub async fn DurableObjectStorage::delete_multiple(Self, Array[String]) -> Int32
+pub async fn DurableObjectStorage::delete_multiple_with_options(Self, Array[String], DurableObjectPutOptions) -> Int32
 pub async fn DurableObjectStorage::delete_with_options(Self, String, DurableObjectPutOptions) -> Bool
 pub async fn DurableObjectStorage::get(Self, String) -> @js_core.Any?
-pub async fn DurableObjectStorage::get_alarm(Self) -> Int?
-pub async fn DurableObjectStorage::get_alarm_with_options(Self, DurableObjectGetAlarmOptions) -> Int?
+pub async fn DurableObjectStorage::get_alarm(Self) -> Int32?
+pub async fn DurableObjectStorage::get_alarm_with_options(Self, DurableObjectGetAlarmOptions) -> Int32?
 pub async fn DurableObjectStorage::get_multiple(Self, Array[String]) -> @js_core.Any
 pub async fn DurableObjectStorage::get_multiple_with_options(Self, Array[String], DurableObjectGetOptions) -> @js_core.Any
 pub async fn DurableObjectStorage::get_with_options(Self, String, DurableObjectGetOptions) -> @js_core.Any?
@@ -277,8 +288,8 @@ pub async fn DurableObjectStorage::put(Self, String, @js_core.Any) -> Unit
 pub async fn DurableObjectStorage::put_multiple(Self, @js_core.Any) -> Unit
 pub async fn DurableObjectStorage::put_multiple_with_options(Self, @js_core.Any, DurableObjectPutOptions) -> Unit
 pub async fn DurableObjectStorage::put_with_options(Self, String, @js_core.Any, DurableObjectPutOptions) -> Unit
-pub async fn DurableObjectStorage::set_alarm(Self, Int) -> Unit
-pub async fn DurableObjectStorage::set_alarm_with_options(Self, Int, DurableObjectSetAlarmOptions) -> Unit
+pub async fn DurableObjectStorage::set_alarm(Self, Int32) -> Unit
+pub async fn DurableObjectStorage::set_alarm_with_options(Self, Int32, DurableObjectSetAlarmOptions) -> Unit
 pub fn DurableObjectStorage::sql(Self) -> SqlStorage
 pub async fn DurableObjectStorage::sync(Self) -> Unit
 pub async fn DurableObjectStorage::transaction(Self, @js_core.Any) -> @js_core.Any
@@ -299,16 +310,21 @@ pub fn DurableObjectTransaction::as_any(Self) -> @js_core.Any
 pub async fn DurableObjectTransaction::delete(Self, String) -> Bool
 pub async fn DurableObjectTransaction::delete_alarm(Self) -> Unit
 pub async fn DurableObjectTransaction::delete_all(Self) -> Unit
-pub async fn DurableObjectTransaction::delete_multiple(Self, Array[String]) -> Int
+pub async fn DurableObjectTransaction::delete_multiple(Self, Array[String]) -> Int32
 pub async fn DurableObjectTransaction::get(Self, String) -> @js_core.Any?
-pub async fn DurableObjectTransaction::get_alarm(Self) -> Int?
+pub async fn DurableObjectTransaction::get_alarm(Self) -> Int32?
 pub async fn DurableObjectTransaction::get_multiple(Self, Array[String]) -> @js_core.Any
 pub async fn DurableObjectTransaction::list(Self) -> @js_core.Any
 pub async fn DurableObjectTransaction::list_with_options(Self, DurableObjectListOptions) -> @js_core.Any
 pub async fn DurableObjectTransaction::put(Self, String, @js_core.Any) -> Unit
 pub async fn DurableObjectTransaction::put_multiple(Self, @js_core.Any) -> Unit
 pub fn DurableObjectTransaction::rollback(Self) -> Unit
-pub async fn DurableObjectTransaction::set_alarm(Self, Int) -> Unit
+pub async fn DurableObjectTransaction::set_alarm(Self, Int32) -> Unit
+
+#external
+pub type DynamicWorkerStub
+pub fn DynamicWorkerStub::as_any(Self) -> @js_core.Any
+pub fn DynamicWorkerStub::get_durable_object_class(Self, String) -> @js_core.Any
 
 #external
 pub type Element
@@ -355,7 +371,7 @@ pub fn EmailMessage::headers(Self) -> @http.Headers?
 pub fn EmailMessage::message_id(Self) -> String?
 pub fn EmailMessage::new(String, String, @js_core.Any) -> Self
 pub fn EmailMessage::raw(Self) -> @js_core.Any?
-pub fn EmailMessage::raw_size(Self) -> Int?
+pub fn EmailMessage::raw_size(Self) -> Int32?
 pub fn EmailMessage::to_(Self) -> String
 
 #external
@@ -370,13 +386,18 @@ pub fn EndTag::remove(Self) -> Self
 pub fn EndTag::set_name(Self, String) -> Unit
 
 #external
+pub type FacetStub
+pub fn FacetStub::as_any(Self) -> @js_core.Any
+pub async fn FacetStub::fetch(Self, @js_core.Any) -> @js_core.Any
+
+#external
 pub type ForwardableEmailMessage
 pub fn ForwardableEmailMessage::as_any(Self) -> @js_core.Any
 pub async fn ForwardableEmailMessage::forward(Self, String, headers? : @http.Headers) -> Unit
 pub fn ForwardableEmailMessage::from(Self) -> String
 pub fn ForwardableEmailMessage::headers(Self) -> @http.Headers?
 pub fn ForwardableEmailMessage::raw(Self) -> @js_core.Any?
-pub fn ForwardableEmailMessage::raw_size(Self) -> Int
+pub fn ForwardableEmailMessage::raw_size(Self) -> Int32
 pub async fn ForwardableEmailMessage::reply(Self, EmailMessage) -> Unit
 pub fn ForwardableEmailMessage::set_reject(Self, String) -> Unit
 pub fn ForwardableEmailMessage::to_(Self) -> String
@@ -412,7 +433,7 @@ pub fn Hyperdrive::connection_string(Self) -> String
 pub fn Hyperdrive::database(Self) -> String
 pub fn Hyperdrive::host(Self) -> String
 pub fn Hyperdrive::password(Self) -> String
-pub fn Hyperdrive::port(Self) -> Int
+pub fn Hyperdrive::port(Self) -> Int32
 pub fn Hyperdrive::user(Self) -> String
 
 #external
@@ -432,7 +453,7 @@ pub fn InstanceStatus::status(Self) -> String
 
 pub(all) struct KVKey {
   name : String
-  expiration : Int?
+  expiration : Int32?
   metadata : @js_core.Any?
 }
 pub fn KVKey::as_any(Self) -> @js_core.Any
@@ -448,13 +469,13 @@ pub fn KVListResult::as_any(Self) -> @js_core.Any
 pub type KVNamespace
 pub fn KVNamespace::as_any(Self) -> @js_core.Any
 pub async fn KVNamespace::delete(Self, String) -> Unit
-pub async fn KVNamespace::get(Self, String, type_? : String, cacheTtl? : Int) -> String?
+pub async fn KVNamespace::get(Self, String, type_? : String, cacheTtl? : Int32) -> String?
 pub async fn KVNamespace::get_array_buffer(Self, String) -> @js_core.Any?
 pub async fn KVNamespace::get_json(Self, String) -> @js_core.Any?
 pub async fn KVNamespace::get_stream(Self, String) -> @js_core.Any?
-pub async fn KVNamespace::get_with_metadata(Self, String, type_? : String, cacheTtl? : Int) -> KVValueWithMetadata
-pub async fn KVNamespace::list(Self, prefix? : String, limit? : Int, cursor? : String) -> KVListResult
-pub async fn KVNamespace::put(Self, String, String, expiration? : Int, expirationTtl? : Int, metadata? : @js_core.Any) -> Unit
+pub async fn KVNamespace::get_with_metadata(Self, String, type_? : String, cacheTtl? : Int32) -> KVValueWithMetadata
+pub async fn KVNamespace::list(Self, prefix? : String, limit? : Int32, cursor? : String) -> KVListResult
+pub async fn KVNamespace::put(Self, String, String, expiration? : Int32, expirationTtl? : Int32, metadata? : @js_core.Any) -> Unit
 pub async fn KVNamespace::put_with_metadata(Self, String, String, @js_core.Any) -> Unit
 
 pub(all) struct KVValueWithMetadata {
@@ -466,7 +487,7 @@ pub fn KVValueWithMetadata::as_any(Self) -> @js_core.Any
 pub(all) struct MessageSendRequest {
   body : @js_core.Any
   contentType : QueueContentType?
-  delaySeconds : Int?
+  delaySeconds : Int32?
 }
 pub fn MessageSendRequest::to_js(Self) -> @js_core.Any
 
@@ -515,7 +536,7 @@ pub fn QueueEvent::retry_all(Self, options? : QueueRetryOptions) -> Unit
 pub type QueueMessage
 pub fn QueueMessage::ack(Self) -> Unit
 pub fn QueueMessage::as_any(Self) -> @js_core.Any
-pub fn QueueMessage::attempts(Self) -> Int
+pub fn QueueMessage::attempts(Self) -> Int32
 pub fn QueueMessage::body(Self) -> @js_core.Any
 pub fn QueueMessage::id(Self) -> String
 pub fn QueueMessage::retry(Self, options? : QueueRetryOptions) -> Unit
@@ -530,18 +551,18 @@ pub fn QueueMessageBatch::queue(Self) -> String
 pub fn QueueMessageBatch::retry_all(Self, options? : QueueRetryOptions) -> Unit
 
 pub(all) struct QueueRetryOptions {
-  delaySeconds : Int?
+  delaySeconds : Int32?
 }
 pub fn QueueRetryOptions::to_js(Self) -> @js_core.Any
 
 pub(all) struct QueueSendBatchOptions {
-  delaySeconds : Int?
+  delaySeconds : Int32?
 }
 pub fn QueueSendBatchOptions::to_js(Self) -> @js_core.Any
 
 pub(all) struct QueueSendOptions {
   contentType : QueueContentType?
-  delaySeconds : Int?
+  delaySeconds : Int32?
 }
 pub fn QueueSendOptions::to_js(Self) -> @js_core.Any
 
@@ -553,7 +574,7 @@ pub async fn R2Bucket::delete(Self, String) -> Unit
 pub async fn R2Bucket::delete_multiple(Self, Array[String]) -> Unit
 pub async fn R2Bucket::get(Self, String, onlyIf? : R2Conditional, range? : R2Range) -> R2Object?
 pub async fn R2Bucket::head(Self, String) -> R2Object?
-pub async fn R2Bucket::list(Self, limit? : Int, prefix? : String, cursor? : String, delimiter? : String, startAfter? : String, include_? : Array[String]) -> R2Objects
+pub async fn R2Bucket::list(Self, limit? : Int32, prefix? : String, cursor? : String, delimiter? : String, startAfter? : String, include_? : Array[String]) -> R2Objects
 pub async fn R2Bucket::put(Self, String, @js_core.Any, httpMetadata? : R2HttpMetadata, customMetadata? : @js_core.Any, md5? : String, sha1? : String, sha256? : String, sha384? : String, sha512? : String) -> R2Object
 pub fn R2Bucket::resume_multipart_upload(Self, String, String) -> R2MultipartUpload
 
@@ -581,7 +602,7 @@ pub fn R2MultipartUpload::as_any(Self) -> @js_core.Any
 pub async fn R2MultipartUpload::complete(Self, Array[R2UploadedPart]) -> R2Object
 pub fn R2MultipartUpload::key(Self) -> String
 pub fn R2MultipartUpload::uploadId(Self) -> String
-pub async fn R2MultipartUpload::upload_part(Self, Int, @js_core.Any) -> R2UploadedPart
+pub async fn R2MultipartUpload::upload_part(Self, Int32, @js_core.Any) -> R2UploadedPart
 
 #external
 pub type R2Object
@@ -595,7 +616,7 @@ pub fn R2Object::etag(Self) -> String
 pub fn R2Object::http_metadata(Self) -> @js_core.Any
 pub async fn R2Object::json(Self) -> @js_core.Any
 pub fn R2Object::key(Self) -> String
-pub fn R2Object::size(Self) -> Int
+pub fn R2Object::size(Self) -> Int32
 pub async fn R2Object::text(Self) -> String
 pub fn R2Object::uploaded(Self) -> @js_core.Any
 pub fn R2Object::version(Self) -> String
@@ -610,13 +631,13 @@ pub fn R2Objects::objects(Self) -> Array[R2Object]
 pub fn R2Objects::truncated(Self) -> Bool
 
 pub(all) struct R2Range {
-  offset : Int?
-  length : Int?
-  suffix : Int?
+  offset : Int32?
+  length : Int32?
+  suffix : Int32?
 }
 
 pub(all) struct R2UploadedPart {
-  partNumber : Int
+  partNumber : Int32
   etag : String
 }
 pub fn R2UploadedPart::as_any(Self) -> @js_core.Any
@@ -640,7 +661,7 @@ pub async fn SendEmail::send(Self, EmailMessage) -> Unit
 #external
 pub type SqlStorage
 pub fn SqlStorage::as_any(Self) -> @js_core.Any
-pub fn SqlStorage::database_size(Self) -> Int
+pub fn SqlStorage::database_size(Self) -> Int32
 pub fn SqlStorage::exec(Self, String, Array[@js_core.Any]) -> SqlStorageCursor
 pub fn SqlStorage::exec1(Self, String, @js_core.Any) -> SqlStorageCursor
 pub fn SqlStorage::exec2(Self, String, @js_core.Any, @js_core.Any) -> SqlStorageCursor
@@ -654,8 +675,8 @@ pub fn SqlStorageCursor::column_names(Self) -> Array[String]
 pub fn SqlStorageCursor::next(Self) -> SqlStorageIteratorResult
 pub fn SqlStorageCursor::one(Self) -> @js_core.Any
 pub fn SqlStorageCursor::raw(Self) -> Self
-pub fn SqlStorageCursor::rows_read(Self) -> Int
-pub fn SqlStorageCursor::rows_written(Self) -> Int
+pub fn SqlStorageCursor::rows_read(Self) -> Int32
+pub fn SqlStorageCursor::rows_written(Self) -> Int32
 pub fn SqlStorageCursor::to_array(Self) -> Array[@js_core.Any]
 
 #external
@@ -710,9 +731,9 @@ pub async fn VectorizeIndex::upsert(Self, Array[VectorizeVector]) -> VectorizeMu
 #external
 pub type VectorizeIndexInfo
 pub fn VectorizeIndexInfo::as_any(Self) -> @js_core.Any
-pub fn VectorizeIndexInfo::dimensions(Self) -> Int
+pub fn VectorizeIndexInfo::dimensions(Self) -> Int32
 pub fn VectorizeIndexInfo::metric(Self) -> String
-pub fn VectorizeIndexInfo::vector_count(Self) -> Int
+pub fn VectorizeIndexInfo::vector_count(Self) -> Int32
 
 #external
 pub type VectorizeMatch
@@ -726,18 +747,18 @@ pub fn VectorizeMatch::values(Self) -> Array[Double]?
 #external
 pub type VectorizeMatches
 pub fn VectorizeMatches::as_any(Self) -> @js_core.Any
-pub fn VectorizeMatches::count(Self) -> Int
+pub fn VectorizeMatches::count(Self) -> Int32
 pub fn VectorizeMatches::matches(Self) -> Array[VectorizeMatch]
 
 #external
 pub type VectorizeMutationResult
 pub fn VectorizeMutationResult::as_any(Self) -> @js_core.Any
-pub fn VectorizeMutationResult::count(Self) -> Int
+pub fn VectorizeMutationResult::count(Self) -> Int32
 pub fn VectorizeMutationResult::ids(Self) -> Array[String]
 pub fn VectorizeMutationResult::mutation_id(Self) -> String
 
 pub(all) struct VectorizeQueryOptions {
-  topK : Int?
+  topK : Int32?
   returnValues : Bool?
   returnMetadata : VectorizeReturnMetadata?
   ns : String?
@@ -769,6 +790,11 @@ pub(all) struct WaitForEventOptions {
 pub fn WaitForEventOptions::new(String) -> Self
 pub fn WaitForEventOptions::to_js(Self) -> @js_core.Any
 pub fn WaitForEventOptions::with_timeout(String, String) -> Self
+
+#external
+pub type WorkerLoader
+pub fn WorkerLoader::as_any(Self) -> @js_core.Any
+pub fn WorkerLoader::get(Self, String, () -> @js_core.Any) -> DynamicWorkerStub
 
 #external
 pub type Workflow
@@ -821,12 +847,12 @@ pub fn WorkflowInstanceCreateOptions::with_id_and_params(String, @js_core.Any) -
 pub fn WorkflowInstanceCreateOptions::with_params(@js_core.Any) -> Self
 
 pub(all) struct WorkflowRetryConfig {
-  limit : Int
+  limit : Int32
   delay : String
   backoff : String
 }
-pub fn WorkflowRetryConfig::constant(Int, String) -> Self
-pub fn WorkflowRetryConfig::exponential(Int, String) -> Self
+pub fn WorkflowRetryConfig::constant(Int32, String) -> Self
+pub fn WorkflowRetryConfig::exponential(Int32, String) -> Self
 pub fn WorkflowRetryConfig::to_js(Self) -> @js_core.Any
 
 #external

@@ -15,7 +15,7 @@ fn is_js_nullish(value : @core.Any) -> Bool {
 }
 
 ///|
-fn as_int_option(value : @core.Any) -> Int? {
+fn as_int_option(value : @core.Any) -> Int32? {
   if is_js_nullish(value) {
     None
   } else {
@@ -87,7 +87,7 @@ pub async fn Agent::schedule(
 ///|
 pub async fn Agent::schedule_in(
   self : Agent,
-  delay_in_seconds : Int,
+  delay_in_seconds : Int32,
   callback : String,
   payload : @core.Any,
 ) -> AgentSchedule {
@@ -127,7 +127,7 @@ pub fn Agent::get_schedules(
     Some(value) => self.as_any()._call("getSchedules", [value.to_js()])
     None => self.as_any()._call("getSchedules", [])
   }
-  result.cast()
+  Array::from_fixed_array(result.cast())
 }
 
 ///|
@@ -179,12 +179,12 @@ pub fn AgentSchedule::type_(self : AgentSchedule) -> String {
 }
 
 ///|
-pub fn AgentSchedule::time(self : AgentSchedule) -> Int {
+pub fn AgentSchedule::time(self : AgentSchedule) -> Int32 {
   self.as_any()["time"].cast()
 }
 
 ///|
-pub fn AgentSchedule::delay_in_seconds(self : AgentSchedule) -> Int? {
+pub fn AgentSchedule::delay_in_seconds(self : AgentSchedule) -> Int32? {
   as_int_option(self.as_any()["delayInSeconds"])
 }
 
@@ -198,8 +198,8 @@ pub(all) struct AgentScheduleCriteria {
   description : String?
   id : String?
   type_ : String?
-  startTime : Int?
-  endTime : Int?
+  startTime : Int32?
+  endTime : Int32?
 }
 
 ///|
@@ -233,7 +233,7 @@ pub fn AgentScheduleCriteria::default() -> AgentScheduleCriteria {
 }
 
 ///|
-extern "js" fn js_date_from_unix_seconds(seconds : Int) -> @core.Any =
+extern "js" fn js_date_from_unix_seconds(seconds : Int32) -> @core.Any =
   #| (seconds) => new Date(seconds * 1000)
 
 ///|

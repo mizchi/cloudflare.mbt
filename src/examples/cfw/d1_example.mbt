@@ -4,7 +4,10 @@
 
 ///|
 /// Create JSON response (local to D1 handler)
-extern "js" fn d1_json_response(body : String, status : Int) -> @http.Response =
+extern "js" fn d1_json_response(
+  body : String,
+  status : Int32,
+) -> @http.Response =
   #| (body, status) => new Response(body, { status, headers: { "Content-Type": "application/json" } })
 
 ///|
@@ -28,7 +31,7 @@ pub fn get_d1_handler() -> @cloudflare.CloudflareFetchHandler {
     _ctx : @cloudflare.CloudflareContext,
   ) -> @http.Response {
     let url_str = req.url
-    let url = @url.URL::new(url_str)
+    let url = @url.URL(url_str)
     let pathname = url.pathname
 
     // Get D1 database

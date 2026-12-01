@@ -124,7 +124,7 @@ pub async fn VectorizeIndex::get_by_ids(
     .cast()
   let result = promise.wait()
   // Convert JS array to MoonBit array of VectorizeVector
-  let len : Int = result["length"].cast()
+  let len : Int32 = result["length"].cast()
   let vectors : Array[VectorizeVector] = []
   let mut j = 0
   while j < len {
@@ -185,7 +185,7 @@ pub fn VectorizeVector::from_js(js : @core.Any) -> VectorizeVector {
 
   // Convert values
   let values_js = js["values"]
-  let values_len : Int = values_js["length"].cast()
+  let values_len : Int32 = values_js["length"].cast()
   let values : Array[Double] = []
   let mut i = 0
   while i < values_len {
@@ -216,7 +216,7 @@ pub fn VectorizeVector::from_js(js : @core.Any) -> VectorizeVector {
 ///|
 /// Query options for Vectorize
 pub(all) struct VectorizeQueryOptions {
-  topK : Int? // Max 100, or 20 if returnValues/returnMetadata is set
+  topK : Int32? // Max 100, or 20 if returnValues/returnMetadata is set
   returnValues : Bool?
   returnMetadata : VectorizeReturnMetadata?
   ns : String? // namespace - partition key
@@ -290,7 +290,7 @@ pub fn VectorizeMatches::matches(
   self : VectorizeMatches,
 ) -> Array[VectorizeMatch] {
   let matches_js = self.as_any()["matches"]
-  let len : Int = matches_js["length"].cast()
+  let len : Int32 = matches_js["length"].cast()
   let matches : Array[VectorizeMatch] = []
   let mut i = 0
   while i < len {
@@ -302,7 +302,7 @@ pub fn VectorizeMatches::matches(
 
 ///|
 /// Get the count of matches
-pub fn VectorizeMatches::count(self : VectorizeMatches) -> Int {
+pub fn VectorizeMatches::count(self : VectorizeMatches) -> Int32 {
   self.as_any()["count"].cast()
 }
 
@@ -333,7 +333,7 @@ pub fn VectorizeMatch::values(self : VectorizeMatch) -> Array[Double]? {
   if @core.typeof_(values_js) == "undefined" || @core.is_null(values_js) {
     None
   } else {
-    let len : Int = values_js["length"].cast()
+    let len : Int32 = values_js["length"].cast()
     let values : Array[Double] = []
     let mut i = 0
     while i < len {
@@ -386,7 +386,7 @@ pub fn VectorizeMutationResult::mutation_id(
 
 ///|
 /// Get the count of affected vectors
-pub fn VectorizeMutationResult::count(self : VectorizeMutationResult) -> Int {
+pub fn VectorizeMutationResult::count(self : VectorizeMutationResult) -> Int32 {
   self.as_any()["count"].cast()
 }
 
@@ -399,7 +399,7 @@ pub fn VectorizeMutationResult::ids(
   if @core.typeof_(ids_js) == "undefined" || @core.is_null(ids_js) {
     []
   } else {
-    let len : Int = ids_js["length"].cast()
+    let len : Int32 = ids_js["length"].cast()
     let ids : Array[String] = []
     let mut i = 0
     while i < len {
@@ -420,7 +420,7 @@ pub fn VectorizeIndexInfo::as_any(self : VectorizeIndexInfo) -> @core.Any = "%id
 
 ///|
 /// Get the number of dimensions
-pub fn VectorizeIndexInfo::dimensions(self : VectorizeIndexInfo) -> Int {
+pub fn VectorizeIndexInfo::dimensions(self : VectorizeIndexInfo) -> Int32 {
   self.as_any()["dimensions"].cast()
 }
 
@@ -432,7 +432,7 @@ pub fn VectorizeIndexInfo::metric(self : VectorizeIndexInfo) -> String {
 
 ///|
 /// Get the total number of vectors in the index
-pub fn VectorizeIndexInfo::vector_count(self : VectorizeIndexInfo) -> Int {
+pub fn VectorizeIndexInfo::vector_count(self : VectorizeIndexInfo) -> Int32 {
   let vc = self.as_any()["vectorCount"]
   if @core.typeof_(vc) == "undefined" || @core.is_null(vc) {
     0

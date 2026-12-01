@@ -81,11 +81,11 @@ pub async fn SandboxSdk::exec(
 
 ///|
 pub async fn SandboxSdk::list_processes(self : SandboxSdk) -> Array[@core.Any] {
-  let promise : @core.Promise[Array[@core.Any]] = self
+  let promise : @core.Promise[FixedArray[@core.Any]] = self
     .as_any()
     ._call("listProcesses", [])
     .cast()
-  promise.wait()
+  Array::from_fixed_array(promise.wait())
 }
 
 ///|
@@ -127,7 +127,7 @@ pub async fn SandboxSdk::read_file(
 ///|
 pub async fn SandboxSdk::expose_port(
   self : SandboxSdk,
-  port : Int,
+  port : Int32,
   options : @core.Any,
 ) -> @core.Any {
   let promise : @core.Promise[@core.Any] = self
@@ -138,7 +138,7 @@ pub async fn SandboxSdk::expose_port(
 }
 
 ///|
-pub async fn SandboxSdk::unexpose_port(self : SandboxSdk, port : Int) -> Unit {
+pub async fn SandboxSdk::unexpose_port(self : SandboxSdk, port : Int32) -> Unit {
   let promise : @core.Promise[@core.Any] = self
     .as_any()
     ._call("unexposePort", [@core.any(port)])

@@ -45,14 +45,14 @@ extern "js" fn read_bool(obj : @core.Any, key : String) -> Bool =
 ///|
 async test "cloudflare ai sdk bindings" {
   install_ai_sdk_stub()
-  let ai_options = AiOptions::{
+  let ai_options = @ai.AiOptions::{
     debug: Some(true),
     prefix: Some("/ai"),
     extraHeaders: None,
     overrideSettings: None,
     fetchUrl: None,
   }
-  let ai = Ai::new(@core.new_object(), options=ai_options)
+  let ai = @ai.Ai::new(@core.new_object(), options=ai_options)
   assert_true(ai_stub_debug())
   assert_eq(ai_stub_prefix(), "/ai")
 

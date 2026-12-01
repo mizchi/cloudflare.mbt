@@ -13,11 +13,11 @@ import {
 #external
 pub type Container
 pub fn Container::as_any(Self) -> @js_core.Any
-pub async fn Container::container_fetch(Self, @js_core.Any, Int) -> @js_core.Any
+pub async fn Container::container_fetch(Self, @js_core.Any, Int32) -> @js_core.Any
 pub async fn Container::exec(Self, String, options? : @js_core.Any) -> @js_core.Any
 pub async fn Container::list_processes(Self) -> Array[ContainerProcess]
 pub async fn Container::start_process(Self, String, options? : @js_core.Any) -> ContainerProcess
-pub async fn Container::ws_connect(Self, @js_core.Any, Int) -> @js_core.Any
+pub async fn Container::ws_connect(Self, @js_core.Any, Int32) -> @js_core.Any
 
 #external
 pub type ContainerProcess
@@ -27,11 +27,11 @@ pub async fn ContainerProcess::get_logs(Self) -> @js_core.Any
 pub fn ContainerProcess::id(Self) -> String
 pub async fn ContainerProcess::kill(Self) -> Unit
 pub fn ContainerProcess::status(Self) -> String
-pub async fn ContainerProcess::wait_for_port(Self, Int, WaitForPortOptions) -> Unit
+pub async fn ContainerProcess::wait_for_port(Self, Int32, WaitForPortOptions) -> Unit
 
 pub(all) struct WaitForPortOptions {
   mode : String?
-  timeout : Int?
+  timeout : Int32?
 }
 pub fn WaitForPortOptions::to_js(Self) -> @js_core.Any
 

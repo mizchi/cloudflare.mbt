@@ -93,15 +93,18 @@ fn miniflare_options_to_js(options : MiniflareOptions) -> @core.Any {
       )
   }
   match options.d1Databases {
-    Some(dbs) => entries.push(("d1Databases", @core.any(dbs)))
+    Some(dbs) =>
+      entries.push(("d1Databases", @core.any(FixedArray::from_array(dbs[:]))))
     None => ()
   }
   match options.r2Buckets {
-    Some(buckets) => entries.push(("r2Buckets", @core.any(buckets)))
+    Some(buckets) =>
+      entries.push(("r2Buckets", @core.any(FixedArray::from_array(buckets[:]))))
     None => ()
   }
   match options.kvNamespaces {
-    Some(ns) => entries.push(("kvNamespaces", @core.any(ns)))
+    Some(ns) =>
+      entries.push(("kvNamespaces", @core.any(FixedArray::from_array(ns[:]))))
     None => ()
   }
   @core.from_entries(entries)

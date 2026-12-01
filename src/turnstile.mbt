@@ -119,13 +119,13 @@ pub fn TurnstileVerifyResult::error_codes(
 ) -> Array[String] {
   let value_hyphen = self.as_any()["error-codes"]
   if !turnstile_is_js_nullish(value_hyphen) {
-    value_hyphen.cast()
+    Array::from_fixed_array(value_hyphen.cast())
   } else {
     let value_snake = self.as_any()["error_codes"]
     if turnstile_is_js_nullish(value_snake) {
       []
     } else {
-      value_snake.cast()
+      Array::from_fixed_array(value_snake.cast())
     }
   }
 }

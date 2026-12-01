@@ -15,7 +15,7 @@ pub fn get_fetch_handler() -> @cloudflare.CloudflareFetchHandler {
     _ctx : @cloudflare.CloudflareContext,
   ) -> Response {
     let url_str = req.url
-    let url = URL::new(url_str)
+    let url = URL(url_str)
     let pathname = url.pathname
 
     // Route handling

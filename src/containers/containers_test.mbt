@@ -1,5 +1,5 @@
 ///|
-extern "js" fn make_container() -> Container =
+extern "js" fn make_container() -> @containers.Container =
   #| () => ({
   #|   listProcesses: async () => [
   #|     { id: "p-1", command: "npm run dev", status: "running" },
@@ -25,7 +25,7 @@ extern "js" fn make_request(url : String) -> @core.Any =
   #| (url) => new Request(url)
 
 ///|
-extern "js" fn response_status(response : @core.Any) -> Int =
+extern "js" fn response_status(response : @core.Any) -> Int32 =
   #| (response) => response.status
 
 ///|
@@ -46,7 +46,7 @@ async test "containers bindings" {
   assert_eq(p.command(), "npm run dev")
   assert_eq(p.status(), "starting")
 
-  let wait_options = WaitForPortOptions::{
+  let wait_options = @containers.WaitForPortOptions::{
     mode: Some("http"),
     timeout: Some(1000),
   }

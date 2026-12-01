@@ -3,11 +3,11 @@ name = "mizchi/cloudflare"
 version = "0.1.12"
 
 import {
-  "mizchi/js_builtin@0.13.0",
-  "mizchi/js_core@0.13.0",
-  "mizchi/js_web@0.13.0",
-  "moonbitlang/async@0.20.5",
-  "mizchi/js@0.13.0",
+  "mizchi/js_builtin@0.13.1",
+  "mizchi/js_core@0.13.1",
+  "mizchi/js_web@0.13.2",
+  "moonbitlang/async@0.22.11",
+  "mizchi/js@0.13.1",
 }
 
 readme = "README.md"

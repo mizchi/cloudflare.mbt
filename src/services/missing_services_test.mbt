@@ -68,31 +68,31 @@ extern "js" fn queue_last_send_content_type() -> String =
   #| () => globalThis.__moonbit_queue_calls__.sendContentType
 
 ///|
-extern "js" fn queue_last_send_delay() -> Int =
+extern "js" fn queue_last_send_delay() -> Int32 =
   #| () => globalThis.__moonbit_queue_calls__.sendDelay
 
 ///|
-extern "js" fn queue_last_batch_count() -> Int =
+extern "js" fn queue_last_batch_count() -> Int32 =
   #| () => globalThis.__moonbit_queue_calls__.batchCount
 
 ///|
-extern "js" fn queue_last_batch_delay() -> Int =
+extern "js" fn queue_last_batch_delay() -> Int32 =
   #| () => globalThis.__moonbit_queue_calls__.batchDelay
 
 ///|
-extern "js" fn queue_message_retry_delay() -> Int =
+extern "js" fn queue_message_retry_delay() -> Int32 =
   #| () => globalThis.__moonbit_queue_calls__.messageRetryDelay
 
 ///|
-extern "js" fn queue_message_acked() -> Int =
+extern "js" fn queue_message_acked() -> Int32 =
   #| () => globalThis.__moonbit_queue_calls__.messageAcked
 
 ///|
-extern "js" fn queue_batch_retry_delay() -> Int =
+extern "js" fn queue_batch_retry_delay() -> Int32 =
   #| () => globalThis.__moonbit_queue_calls__.batchRetryDelay
 
 ///|
-extern "js" fn queue_batch_acked() -> Int =
+extern "js" fn queue_batch_acked() -> Int32 =
   #| () => globalThis.__moonbit_queue_calls__.batchAcked
 
 ///|
@@ -123,15 +123,15 @@ extern "js" fn analytics_has_event() -> Bool =
   #| () => Boolean(globalThis.__moonbit_analytics_calls__.hasEvent)
 
 ///|
-extern "js" fn analytics_indexes_length() -> Int =
+extern "js" fn analytics_indexes_length() -> Int32 =
   #| () => globalThis.__moonbit_analytics_calls__.indexesLength
 
 ///|
-extern "js" fn analytics_doubles_length() -> Int =
+extern "js" fn analytics_doubles_length() -> Int32 =
   #| () => globalThis.__moonbit_analytics_calls__.doublesLength
 
 ///|
-extern "js" fn analytics_blobs_length() -> Int =
+extern "js" fn analytics_blobs_length() -> Int32 =
   #| () => globalThis.__moonbit_analytics_calls__.blobsLength
 
 ///|
@@ -270,7 +270,7 @@ extern "js" fn turnstile_last_body_contains(fragment : String) -> Bool =
   #| (fragment) => String(globalThis.__moonbit_turnstile_calls__.body ?? "").includes(fragment)
 
 ///|
-extern "js" fn response_status(response : @http.Response) -> Int =
+extern "js" fn response_status(response : @http.Response) -> Int32 =
   #| (response) => Number(response.status ?? 0)
 
 ///|
@@ -399,7 +399,7 @@ async test "browser rendering bindings" {
   let fetcher = make_browser_fetcher_stub()
   let from_url = fetcher.fetch_url("https://example.com/session")
   assert_eq(response_status(from_url), 207)
-  let request = @http.Request::new("https://example.com/screenshot")
+  let request = @http.Request("https://example.com/screenshot")
   let from_request = fetcher.fetch_request(request)
   assert_eq(response_status(from_request), 208)
   let socket = fetcher.connect("127.0.0.1:9222")
